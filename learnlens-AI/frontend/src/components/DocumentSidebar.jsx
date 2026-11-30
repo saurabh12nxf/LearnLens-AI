@@ -29,9 +29,23 @@ export default function DocumentSidebar({
     }
   };
 
+  const getFormatBadge = (filename = '') => {
+    const ext = filename.split('.').pop()?.toLowerCase();
+    switch (ext) {
+      case 'pdf': return { label: 'PDF', bg: 'rgba(239, 68, 68, 0.15)', color: '#f87171' };
+      case 'docx': return { label: 'DOCX', bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' };
+      case 'pptx': return { label: 'PPTX', bg: 'rgba(249, 115, 22, 0.15)', color: '#fb923c' };
+      case 'md': return { label: 'MD', bg: 'rgba(16, 185, 129, 0.15)', color: '#34d399' };
+      case 'txt': return { label: 'TXT', bg: 'rgba(148, 163, 184, 0.15)', color: '#94a3b8' };
+      default: return { label: 'DOC', bg: 'rgba(99, 102, 241, 0.15)', color: '#818cf8' };
+    }
+  };
+
   const handleFileUpload = async (file) => {
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setUploadError('Please select a PDF document.');
+    const allowedExts = ['.pdf', '.docx', '.pptx', '.txt', '.md'];
+    const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+    if (!allowedExts.includes(ext)) {
+      setUploadError('Please select a supported document (.pdf, .docx, .pptx, .txt, .md).');
       return;
     }
 
@@ -120,7 +134,7 @@ export default function DocumentSidebar({
             type="file"
             ref={fileInputRef}
             onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
-            accept=".pdf"
+            accept=".pdf,.docx,.pptx,.txt,.md"
             style={{ display: 'none' }}
             disabled={uploading}
           />
@@ -137,10 +151,10 @@ export default function DocumentSidebar({
             <UploadCloud size={18} color="#818cf8" />
           </div>
           <p style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9', margin: '0 0 2px' }}>
-            {uploading ? 'Analyzing & indexing document...' : 'Upload Notes or Textbook (PDF)'}
+            {uploading ? 'Analyzing & indexing document...' : 'Upload Notes, Slides or Docs'}
           </p>
           <p style={{ fontSize: '0.72rem', color: 'var(--text-dim)', margin: 0 }}>
-            Click to browse or drop file here
+            Drop PDF, DOCX, PPTX, TXT, or MD
           </p>
         </div>
 
@@ -267,7 +281,7 @@ export default function DocumentSidebar({
               No study materials yet
             </p>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-              Upload your lecture notes, textbook chapters, or syllabus PDF to start asking questions.
+              Upload your lecture notes, textbook chapters, or slides (PDF, DOCX, PPTX, TXT) to start asking questions.
             </p>
           </div>
         ) : (
@@ -327,6 +341,22 @@ export default function DocumentSidebar({
 
                 {/* Metadata Pills */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  {(() => {
+                    const fmt = getFormatBadge(doc.filename);
+                    return (
+                      <span style={{
+                        fontSize: '0.62rem',
+                        fontWeight: 700,
+                        padding: '1px 5px',
+                        borderRadius: '4px',
+                        background: fmt.bg,
+                        color: fmt.color,
+                        letterSpacing: '0.5px',
+                      }}>
+                        {fmt.label}
+                      </span>
+                    );
+                  })()}
                   <span className="badge badge-cyan" style={{ fontSize: '0.66rem' }}>
                     {doc.page_count} {doc.page_count === 1 ? 'Page' : 'Pages'}
                   </span>

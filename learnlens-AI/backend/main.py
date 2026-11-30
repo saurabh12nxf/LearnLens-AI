@@ -505,29 +505,51 @@ async def upload_document(
     db: Session = Depends(get_db),
 ):
     """
-    Upload and process a PDF learning resource for the authenticated user:
-    1. Saves PDF file
-    2. Extracts text page-by-page using PyMuPDF
-    3. Chunks text with sliding window & overlap
-    4. Computes embeddings (384-dim)
-    5. Stores document + chunks + embeddings tagged with current_user.id
+    Upload and process a learning resource (.pdf, .docx, .pptx, .txt, .md) for the authenticated user:
+    1. Validates file extension and format magic signatures
+    2. Saves document to tenant upload storage
+    3. Extracts text and sections/pages using DocumentProcessor
+    4. Chunks text with sliding window & overlap
+    5. Computes embeddings (384-dim FastEmbed ONNX)
+    6. Stores document + chunks + embeddings tagged with current_user.id
     """
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files (.pdf) are supported.")
+    ALLOWED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".txt", ".md"}
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Filename cannot be empty.")
+
+    file_ext = os.path.splitext(file.filename)[1].lower()
+    if file_ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file format '{file_ext}'. Supported formats: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+        )
 
     # Sanitize filename
     raw_name = os.path.basename(file.filename)
-    safe_filename = re.sub(r'[^a-zA-Z0-9_.-]', '_', raw_name)
-    if not safe_filename.lower().endswith(".pdf"):
-        safe_filename += ".pdf"
+    name_root, orig_ext = os.path.splitext(raw_name)
+    safe_name_root = re.sub(r'[^a-zA-Z0-9_.-]', '_', name_root)
+    safe_filename = f"{safe_name_root}{file_ext}"
 
     # Read and validate magic byte header
     header_bytes = await file.read(1024)
-    if not header_bytes.startswith(b"%PDF"):
+    if file_ext == ".pdf" and not header_bytes.startswith(b"%PDF"):
         raise HTTPException(
             status_code=400,
             detail="Invalid file signature: uploaded file does not start with a valid PDF magic header (%PDF).",
         )
+    elif file_ext in [".docx", ".pptx"] and not header_bytes.startswith(b"PK\x03\x04"):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid file signature: uploaded {file_ext.upper()} file does not start with a valid Office ZIP header (PK..).",
+        )
+    elif file_ext in [".txt", ".md"]:
+        try:
+            header_bytes.decode('utf-8')
+        except UnicodeDecodeError:
+            try:
+                header_bytes.decode('latin-1')
+            except Exception:
+                raise HTTPException(status_code=400, detail="Invalid text file: binary or non-decodable file detected.")
 
     # Read remaining file content and enforce 25MB maximum upload limit
     remaining_bytes = await file.read()
@@ -553,7 +575,7 @@ async def upload_document(
         from document_processor import DocumentProcessor
         from vector_store import VectorStore
         processor = DocumentProcessor(chunk_size=512, chunk_overlap=50)
-        processed_data = processor.process_pdf(saved_path)
+        processed_data = processor.process_document(saved_path)
 
         store = VectorStore(db)
         resource = store.store_document(
@@ -568,7 +590,7 @@ async def upload_document(
 
         return {
             "success": True,
-            "message": f"Successfully processed and indexed '{file.filename}'",
+            "message": f"Successfully processed and indexed '{file.filename}' ({processed_data['page_count']} pages/sections, {processed_data['chunk_count']} chunks)",
             "document": {
                 "id": resource.id,
                 "title": resource.title,
@@ -579,7 +601,7 @@ async def upload_document(
             },
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to process document: {str(e)}")
 
 
 @app.post("/api/query", response_model=QueryResponse)

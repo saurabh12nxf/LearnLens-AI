@@ -287,7 +287,7 @@ export default function LandingPage() {
             margin: '0 0 32px 0',
             maxWidth: '580px',
           }}>
-            Upload PDFs, get answers strictly grounded with page-level citations, test your recall with AI-generated quizzes, and execute personalized study roadmaps tailored to your weaknesses.
+            Upload PDFs, Word docs, slides, or notes, get answers strictly grounded with page-level citations, test your recall with AI-generated quizzes, and execute personalized study roadmaps tailored to your weaknesses.
           </p>
 
           {/* Pillars List */}
