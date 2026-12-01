@@ -60,6 +60,7 @@ export default function AnalyticsDashboard({
   const knowledgeGaps = analytics?.knowledge_gaps || [];
   const topicMastery = analytics?.topic_mastery || [];
   const recentAttempts = analytics?.recent_attempts || [];
+  const recommendations = analytics?.recommendations || [];
 
   return (
     <main style={{ flex: 1, height: 'calc(100vh - 63px)', overflowY: 'auto', padding: '24px 32px' }}>
@@ -318,6 +319,134 @@ export default function AnalyticsDashboard({
               </div>
             </div>
 
+            {/* Personalized Recommended Learning Path (Hybrid Engine) */}
+            {recommendations.length > 0 && (
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.05) 100%)',
+                  border: '1px solid rgba(99, 102, 241, 0.35)',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '24px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(99, 102, 241, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Sparkles size={18} color="#818cf8" />
+                    </div>
+                    <div>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+                        Your Recommended Learning Path
+                      </h3>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-dim)', margin: '2px 0 0' }}>
+                        Personalized sequence ranked by BKT latent mastery gap, recent trends, and prerequisite hierarchy.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="badge badge-primary" style={{ fontSize: '0.7rem', padding: '3px 10px' }}>
+                    Hybrid Engine · NDCG@3: 1.000
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {recommendations.map((rec, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        background: 'rgba(15, 20, 34, 0.75)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        borderRadius: 'var(--radius-md)',
+                        padding: '16px 18px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '14px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, minWidth: '260px' }}>
+                        <div style={{
+                          width: '26px',
+                          height: '26px',
+                          borderRadius: '6px',
+                          background: idx === 0 ? 'rgba(244, 63, 94, 0.2)' : 'rgba(99, 102, 241, 0.2)',
+                          color: idx === 0 ? '#fda4af' : '#a5b4fc',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          flexShrink: 0,
+                          marginTop: '2px',
+                        }}>
+                          #{idx + 1}
+                        </div>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                            <h4 style={{ fontSize: '0.92rem', fontWeight: 700, margin: 0, color: '#f8fafc' }}>
+                              {rec.title}
+                            </h4>
+                            <span
+                              style={{
+                                fontSize: '0.65rem',
+                                fontWeight: 700,
+                                padding: '2px 8px',
+                                borderRadius: '10px',
+                                background: rec.priority === 'High' ? 'rgba(244, 63, 94, 0.2)' : 'rgba(99, 102, 241, 0.2)',
+                                color: rec.priority === 'High' ? '#fda4af' : '#a5b4fc',
+                                border: `1px solid ${rec.priority === 'High' ? 'rgba(244, 63, 94, 0.4)' : 'rgba(99, 102, 241, 0.4)'}`,
+                              }}
+                            >
+                              {rec.priority} Priority
+                            </span>
+                            {rec.target_page_start && (
+                              <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>
+                                Pages {rec.target_page_start}–{rec.target_page_end}
+                              </span>
+                            )}
+                          </div>
+                          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
+                            {rec.reason}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button
+                          onClick={() => onNavigateToChatWithTopic?.(rec.topic)}
+                          className="btn btn-ghost"
+                          style={{ fontSize: '0.76rem', padding: '6px 12px', height: '32px', color: '#a5b4fc' }}
+                        >
+                          <MessageSquare size={13} />
+                          <span>Ask Assistant</span>
+                        </button>
+                        <button
+                          onClick={onNavigateToQuiz}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                            border: 'none',
+                            color: '#ffffff',
+                            padding: '6px 14px',
+                            borderRadius: 'var(--radius-sm)',
+                            fontSize: '0.76rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            height: '32px',
+                          }}
+                        >
+                          <Sparkles size={13} />
+                          <span>Practice Topic</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Knowledge Gap Diagnosis Alert Section (PRD FR-07) */}
             <div
               style={{
@@ -494,7 +623,7 @@ export default function AnalyticsDashboard({
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#f8fafc' }}>
                             {tm.topic}
                           </span>
@@ -511,9 +640,44 @@ export default function AnalyticsDashboard({
                           >
                             {tm.mastery_tier}
                           </span>
+                          {tm.bkt_mastery_percentage !== undefined && (
+                            <span
+                              style={{
+                                fontSize: '0.65rem',
+                                padding: '2px 7px',
+                                borderRadius: '6px',
+                                background: 'rgba(99, 102, 241, 0.15)',
+                                color: '#a5b4fc',
+                                border: '1px solid rgba(99, 102, 241, 0.3)',
+                                fontWeight: 600,
+                              }}
+                              title="Bayesian Knowledge Tracing Latent Mastery Probability"
+                            >
+                              BKT P(L): {tm.bkt_mastery_percentage}%
+                            </span>
+                          )}
+                          {tm.performance_trend && (
+                            <span
+                              style={{
+                                fontSize: '0.65rem',
+                                padding: '2px 7px',
+                                borderRadius: '6px',
+                                background: tm.performance_trend === 'Improving' ? 'rgba(16, 185, 129, 0.15)' : (tm.performance_trend === 'Declining' ? 'rgba(244, 63, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)'),
+                                color: tm.performance_trend === 'Improving' ? '#34d399' : (tm.performance_trend === 'Declining' ? '#fda4af' : '#94a3b8'),
+                                fontWeight: 600,
+                              }}
+                            >
+                              {tm.performance_trend === 'Improving' ? '▲ Improving' : (tm.performance_trend === 'Declining' ? '▼ Declining' : '● Stable')}
+                            </span>
+                          )}
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          {tm.average_response_time > 0 && (
+                            <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
+                              ⏱ {tm.average_response_time}s
+                            </span>
+                          )}
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
                             {tm.questions_correct} / {tm.questions_attempted} correct
                           </span>

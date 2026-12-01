@@ -5,7 +5,8 @@ import datetime
 from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 
-from database import Quiz, QuizQuestion, QuizAttempt, LearningResource, DocumentChunk
+from database import Quiz, QuizQuestion, QuizAttempt, LearningResource, DocumentChunk, LearningEvent
+from bkt_service import BKTService
 
 
 class QuizService:
@@ -239,10 +240,11 @@ JSON SCHEMA:
         student_name: str,
         user_answers: Dict[int, int],  # {question_id: selected_index}
         user_id: Optional[int] = None,
+        response_times: Optional[Dict[str, float]] = None,
     ) -> Dict[str, Any]:
         """
         Evaluates a submitted quiz attempt, updates attempt records,
-        and computes per-topic performance.
+        records granular LearningEvent logs, and executes online BKT cognitive updates.
         """
         quiz = self.db.query(Quiz).filter(Quiz.id == quiz_id).first()
         if not quiz:
@@ -253,6 +255,7 @@ JSON SCHEMA:
         score = 0
         topic_stats = {}  # {topic: {"correct": int, "total": int}}
         question_evaluations = []
+        resp_times = response_times or {}
 
         for q in questions:
             topic = q.topic or "General"
@@ -273,6 +276,9 @@ JSON SCHEMA:
                 score += 1
                 topic_stats[topic]["correct"] += 1
 
+            # Extract response time if provided
+            q_time = float(resp_times.get(str(q.id), resp_times.get(q.id, 0.0)))
+
             question_evaluations.append({
                 "question_id": q.id,
                 "question_text": q.question_text,
@@ -283,6 +289,7 @@ JSON SCHEMA:
                 "explanation": q.explanation,
                 "topic": topic,
                 "difficulty": q.difficulty,
+                "response_time_seconds": q_time,
             })
 
         percentage = round((score / total_questions) * 100, 1) if total_questions > 0 else 0.0
@@ -302,6 +309,42 @@ JSON SCHEMA:
         self.db.commit()
         self.db.refresh(attempt)
 
+        # Record granular LearningEvent records and execute online BKT updates
+        bkt_service = BKTService(self.db)
+        bkt_mastery_results = {}
+
+        if user_id:
+            for q_eval in question_evaluations:
+                event = LearningEvent(
+                    user_id=user_id,
+                    quiz_id=quiz.id,
+                    attempt_id=attempt.id,
+                    question_id=q_eval["question_id"],
+                    topic=q_eval["topic"],
+                    is_correct=q_eval["is_correct"],
+                    selected_index=q_eval["selected_index"],
+                    correct_index=q_eval["correct_index"],
+                    difficulty=q_eval["difficulty"] or "Medium",
+                    response_time_seconds=q_eval["response_time_seconds"],
+                    timestamp=datetime.datetime.utcnow(),
+                )
+                self.db.add(event)
+
+                # Online Bayesian Knowledge Tracing update
+                mastery_record = bkt_service.update_student_mastery_online(
+                    user_id=user_id,
+                    topic=q_eval["topic"],
+                    is_correct=q_eval["is_correct"],
+                    response_time_seconds=q_eval["response_time_seconds"],
+                )
+                bkt_mastery_results[q_eval["topic"]] = {
+                    "mastery_probability": mastery_record.mastery_probability,
+                    "mastery_percentage": round(mastery_record.mastery_probability * 100.0, 1),
+                    "performance_trend": mastery_record.performance_trend,
+                    "recent_accuracy": mastery_record.recent_accuracy,
+                }
+            self.db.commit()
+
         return {
             "attempt_id": attempt.id,
             "quiz_id": quiz.id,
@@ -312,5 +355,6 @@ JSON SCHEMA:
             "percentage": percentage,
             "created_at": attempt.created_at.isoformat() if attempt.created_at else datetime.datetime.utcnow().isoformat(),
             "topic_results": topic_stats,
+            "bkt_mastery": bkt_mastery_results,
             "questions": question_evaluations,
         }

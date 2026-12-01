@@ -95,6 +95,24 @@ class User(Base):
         cascade="all, delete-orphan",
         order_by="ChatInteraction.created_at.desc()",
     )
+    learning_events = relationship(
+        "LearningEvent",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="LearningEvent.timestamp.desc()",
+    )
+    topic_mastery = relationship(
+        "LearnerTopicMastery",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="LearnerTopicMastery.updated_at.desc()",
+    )
+    recommendations = relationship(
+        "RecommendationItem",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        order_by="RecommendationItem.ranking_score.desc()",
+    )
 
 
 # ============================================================================
@@ -314,6 +332,142 @@ class ChatInteraction(Base):
     # Relationships
     user = relationship("User", back_populates="chat_history")
     resource = relationship("LearningResource")
+
+
+# ============================================================================
+# Phase 6: Granular Learning Events, BKT Parameters & Hybrid Recommendations
+# ============================================================================
+
+class LearningEvent(Base):
+    """
+    Granular, question-level learning interaction event log.
+    Preserves raw response sequences, response times, difficulty, and timestamps
+    essential for Expectation-Maximization (EM) BKT parameter fitting and cognitive modeling.
+    """
+    __tablename__ = "learning_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    quiz_id = Column(
+        Integer,
+        ForeignKey("quizzes.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    attempt_id = Column(
+        Integer,
+        ForeignKey("quiz_attempts.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    question_id = Column(
+        Integer,
+        ForeignKey("quiz_questions.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    topic = Column(String(100), nullable=False, index=True)
+    is_correct = Column(Boolean, nullable=False)
+    selected_index = Column(Integer, nullable=True)
+    correct_index = Column(Integer, nullable=True)
+    difficulty = Column(String(50), default="Medium")
+    response_time_seconds = Column(Float, default=0.0)
+    attempt_number = Column(Integer, default=1)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+
+    # Relationships
+    user = relationship("User", back_populates="learning_events")
+    quiz = relationship("Quiz")
+    attempt = relationship("QuizAttempt")
+    question = relationship("QuizQuestion")
+
+
+class BKTParameter(Base):
+    """
+    Trained 4-parameter Bayesian Knowledge Tracing (BKT) parameters per topic.
+    Fitted using Expectation-Maximization (EM / Baum-Welch) algorithm on historical sequences.
+    """
+    __tablename__ = "bkt_parameters"
+
+    id = Column(Integer, primary_key=True, index=True)
+    topic = Column(String(100), nullable=False, unique=True, index=True)
+    p_l0 = Column(Float, default=0.20)  # Prior knowledge probability
+    p_t = Column(Float, default=0.15)   # Transition (learning) rate
+    p_g = Column(Float, default=0.20)   # Guess probability
+    p_s = Column(Float, default=0.10)   # Slip probability
+    training_sample_size = Column(Integer, default=0)
+    log_likelihood = Column(Float, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class LearnerTopicMastery(Base):
+    """
+    Real-time cognitive profile and latent BKT mastery state per student and topic.
+    Continuously updated as new learning events arrive.
+    """
+    __tablename__ = "learner_topic_mastery"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    topic = Column(String(100), nullable=False, index=True)
+    mastery_probability = Column(Float, default=0.20)  # Latent P(L)
+    confidence_score = Column(Float, default=0.0)
+    total_attempts = Column(Integer, default=0)
+    total_correct = Column(Integer, default=0)
+    recent_accuracy = Column(Float, default=0.0)
+    historical_accuracy = Column(Float, default=0.0)
+    performance_trend = Column(String(50), default="Stable")  # Improving | Declining | Stable
+    trend_slope = Column(Float, default=0.0)
+    average_response_time = Column(Float, default=0.0)
+    consecutive_correct = Column(Integer, default=0)
+    consecutive_incorrect = Column(Integer, default=0)
+    last_attempt_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = relationship("User", back_populates="topic_mastery")
+
+
+class RecommendationItem(Base):
+    """
+    Personalized pedagogical recommendations ranked by multi-signal hybrid scoring:
+    Score(t) = 0.35*(1 - M_t) + 0.25*W_t + 0.20*D_t + 0.20*P_t
+    """
+    __tablename__ = "recommendations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    topic = Column(String(100), nullable=False)
+    recommendation_type = Column(String(50), nullable=False)  # revise_topic | practice_quiz | read_pages | explore_prerequisite
+    title = Column(String(255), nullable=False)
+    reason = Column(Text, nullable=False)
+    priority = Column(String(50), default="Medium")  # High | Medium | Low
+    ranking_score = Column(Float, default=0.0)
+    bkt_mastery_component = Column(Float, default=0.0)
+    weakness_component = Column(Float, default=0.0)
+    trend_component = Column(Float, default=0.0)
+    prerequisite_component = Column(Float, default=0.0)
+    target_document_id = Column(Integer, nullable=True)
+    target_page_start = Column(Integer, nullable=True)
+    target_page_end = Column(Integer, nullable=True)
+    is_completed = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="recommendations")
 
 
 def init_db():

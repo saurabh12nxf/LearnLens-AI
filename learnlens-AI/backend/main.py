@@ -212,6 +212,7 @@ class QuizGenerateRequest(BaseModel):
 class QuizSubmitRequest(BaseModel):
     student_name: Optional[str] = None
     answers: Dict[str, int]  # { "question_id": selected_option_index }
+    response_times: Optional[Dict[str, float]] = None  # { "question_id": seconds }
 
 
 # --- Study Plan Schemas ---
@@ -946,6 +947,7 @@ def submit_quiz_attempt(
             student_name=student_display_name,
             user_answers=req.answers,
             user_id=current_user.id,
+            response_times=req.response_times,
         )
         return result
     except Exception as e:
@@ -1089,6 +1091,202 @@ def delete_study_plan(
     if not success:
         raise HTTPException(status_code=404, detail="Study plan not found.")
     return {"success": True, "message": f"Study plan {plan_id} deleted."}
+
+
+# ============================================================================
+# Phase 6: Real-Time BKT Knowledge Tracing & Hybrid Recommendations Endpoints
+# ============================================================================
+
+@app.get("/api/bkt/parameters")
+def get_bkt_parameters(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Returns trained BKT parameters across all curriculum topics."""
+    from database import BKTParameter
+    params = db.query(BKTParameter).order_by(BKTParameter.topic).all()
+    return {
+        "topics_count": len(params),
+        "parameters": [
+            {
+                "topic": p.topic,
+                "p_l0": p.p_l0,
+                "p_t": p.p_t,
+                "p_g": p.p_g,
+                "p_s": p.p_s,
+                "sample_size": p.training_sample_size,
+                "log_likelihood": p.log_likelihood,
+                "updated_at": p.updated_at.isoformat() if p.updated_at else None,
+            }
+            for p in params
+        ]
+    }
+
+
+class BKTTrainRequest(BaseModel):
+    topic: Optional[str] = None
+    force_synthetic_seed: Optional[bool] = False
+    num_students: Optional[int] = 40
+    attempts_per_student: Optional[int] = 12
+
+
+@app.post("/api/bkt/train")
+def train_bkt_model(
+    req: BKTTrainRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Fits BKT parameters using Expectation-Maximization (EM / Baum-Welch).
+    If real student attempt sequences in learning_events are sparse (<15),
+    synthesizes a cognitive learner cohort to seed mathematically rigorous priors.
+    """
+    from bkt_service import BKTService
+    from bkt_training import generate_synthetic_learner_cohort
+    from database import LearningEvent
+
+    bkt_service = BKTService(db)
+
+    # Determine topics to train
+    if req.topic:
+        target_topics = [req.topic]
+    else:
+        # Find distinct topics in learning events or defaults
+        db_topics = [t[0] for t in db.query(LearningEvent.topic).distinct().all()]
+        default_curriculum = [
+            "Recursion",
+            "Divide and Conquer",
+            "Dynamic Programming",
+            "Graph Traversals",
+            "Hash Tables and Collision Resolution",
+            "Virtual Memory and Paging",
+            "ACID Transactions",
+        ]
+        target_topics = list(set(db_topics + default_curriculum))
+
+    training_results = []
+
+    for top in target_topics:
+        # Try gathering real student sequences first
+        sequences = []
+        if not req.force_synthetic_seed:
+            users_with_events = [u[0] for u in db.query(LearningEvent.user_id).filter(LearningEvent.topic == top).distinct().all()]
+            for uid in users_with_events:
+                user_seq = [
+                    1 if e.is_correct else 0
+                    for e in db.query(LearningEvent).filter(
+                        LearningEvent.user_id == uid,
+                        LearningEvent.topic == top,
+                    ).order_by(LearningEvent.timestamp).all()
+                ]
+                if len(user_seq) >= 2:
+                    sequences.append(user_seq)
+
+        # Cold-start safeguard: if real sequences < 5, generate synthetic cognitive cohort
+        data_source = "real_student_events"
+        if len(sequences) < 5 or req.force_synthetic_seed:
+            sequences = generate_synthetic_learner_cohort(
+                topic=top,
+                num_students=req.num_students or 40,
+                attempts_per_student=req.attempts_per_student or 12,
+            )
+            data_source = "synthetic_cognitive_cohort"
+
+        fit_res = bkt_service.train_and_persist_topic(topic=top, sequences=sequences)
+        fit_res["data_source"] = data_source
+        training_results.append(fit_res)
+
+    return {
+        "status": "success",
+        "trained_topics_count": len(training_results),
+        "results": training_results,
+    }
+
+
+@app.get("/api/bkt/mastery")
+def get_student_bkt_mastery(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Returns the authenticated student's real-time BKT latent mastery profile,
+    response time metrics, trend direction, and streaks across all topics.
+    """
+    from database import LearnerTopicMastery
+    mastery_records = db.query(LearnerTopicMastery).filter(
+        LearnerTopicMastery.user_id == current_user.id
+    ).order_by(LearnerTopicMastery.mastery_probability.asc()).all()
+
+    return {
+        "user_id": current_user.id,
+        "student_name": current_user.full_name,
+        "topics": [
+            {
+                "topic": m.topic,
+                "mastery_probability": m.mastery_probability,
+                "mastery_percentage": round(m.mastery_probability * 100.0, 1),
+                "total_attempts": m.total_attempts,
+                "total_correct": m.total_correct,
+                "historical_accuracy": m.historical_accuracy,
+                "recent_accuracy": m.recent_accuracy,
+                "performance_trend": m.performance_trend,
+                "trend_slope": m.trend_slope,
+                "average_response_time": m.average_response_time,
+                "consecutive_correct": m.consecutive_correct,
+                "consecutive_incorrect": m.consecutive_incorrect,
+                "last_attempt_at": m.last_attempt_at.isoformat() if m.last_attempt_at else None,
+            }
+            for m in mastery_records
+        ]
+    }
+
+
+@app.get("/api/knowledge-gaps")
+def get_diagnosed_knowledge_gaps(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Returns 3-signal diagnosed knowledge gaps combining:
+    1. Performance (Accuracy %)
+    2. Cognitive Mastery (BKT P(L))
+    3. Temporal Dynamics (Trend Improving / Declining)
+    """
+    from knowledge_gap_service import KnowledgeGapService
+    gap_service = KnowledgeGapService(db)
+    gaps = gap_service.detect_knowledge_gaps(current_user.id)
+    return {
+        "user_id": current_user.id,
+        "gaps_count": len(gaps),
+        "gaps": gaps,
+    }
+
+
+@app.get("/api/recommendations")
+def get_personalized_recommendations(
+    strategy: Optional[str] = "hybrid",  # "hybrid" | "bkt_only" | "static_baseline"
+    limit: Optional[int] = 5,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Returns personalized pedagogical recommendations ranked using:
+    Score(t) = 0.35*(1 - M_t) + 0.25*W_t + 0.20*D_t + 0.20*P_t
+    """
+    from recommendation_service import RecommendationService
+    rec_service = RecommendationService(db)
+    recommendations = rec_service.generate_recommendations(
+        user_id=current_user.id,
+        strategy=strategy or "hybrid",
+        limit=limit or 5,
+        persist=True,
+    )
+    return {
+        "user_id": current_user.id,
+        "strategy": strategy,
+        "recommendations_count": len(recommendations),
+        "recommendations": recommendations,
+    }
 
 
 if __name__ == "__main__":

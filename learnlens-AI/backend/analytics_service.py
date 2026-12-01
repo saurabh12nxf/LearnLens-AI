@@ -2,8 +2,10 @@ from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from database import QuizAttempt, Quiz, QuizQuestion, LearningResource
+from database import QuizAttempt, Quiz, QuizQuestion, LearningResource, LearnerTopicMastery
 from learning_intelligence import BayesianKnowledgeTracer
+from knowledge_gap_service import KnowledgeGapService
+from recommendation_service import RecommendationService
 
 
 class AnalyticsService:
@@ -62,23 +64,43 @@ class AnalyticsService:
                 topic_aggregates[topic]["correct"] += stats.get("correct", 0)
                 topic_aggregates[topic]["total"] += stats.get("total", 0)
 
-        # Compute Mastery Tiers & Detect Knowledge Gaps (Threshold < 60%)
+        # Fetch recorded topic mastery profiles if available
+        mastery_map = {}
+        if user_id:
+            user_masteries = self.db.query(LearnerTopicMastery).filter(
+                LearnerTopicMastery.user_id == user_id
+            ).all()
+            for m in user_masteries:
+                mastery_map[m.topic] = m
+
+        # Compute Mastery Tiers & Detect Knowledge Gaps
         topic_mastery_list = []
-        knowledge_gaps = []
 
         for topic, stats in topic_aggregates.items():
             tot = stats["total"]
             corr = stats["correct"]
             acc = round((corr / tot) * 100, 1) if tot > 0 else 0.0
 
-            # Compute Bayesian Knowledge Tracing (BKT) probability
-            bkt = BayesianKnowledgeTracer()
-            p_l = bkt.p_l0
-            for _ in range(corr):
-                p_l = bkt.update_mastery(p_l, True)
-            for _ in range(tot - corr):
-                p_l = bkt.update_mastery(p_l, False)
-            bkt_mastery_pct = round(p_l * 100, 1)
+            # Use persisted BKT mastery if exists, otherwise fallback to prior estimation
+            m_record = mastery_map.get(topic)
+            if m_record:
+                bkt_mastery_pct = round(m_record.mastery_probability * 100.0, 1)
+                trend = m_record.performance_trend or "Stable"
+                avg_time = m_record.average_response_time or 0.0
+                streak = m_record.consecutive_correct or 0
+                pred_next = round((m_record.mastery_probability * 0.90) + ((1.0 - m_record.mastery_probability) * 0.20), 4)
+            else:
+                bkt = BayesianKnowledgeTracer()
+                p_l = bkt.p_l0
+                for _ in range(corr):
+                    p_l = bkt.update_mastery(p_l, True)
+                for _ in range(tot - corr):
+                    p_l = bkt.update_mastery(p_l, False)
+                bkt_mastery_pct = round(p_l * 100, 1)
+                trend = "Stable"
+                avg_time = 0.0
+                streak = 0
+                pred_next = bkt.predict_correct(p_l)
 
             if acc >= 80.0:
                 tier = "Mastered"
@@ -96,20 +118,47 @@ class AnalyticsService:
                 "questions_correct": corr,
                 "accuracy_percentage": acc,
                 "bkt_mastery_percentage": bkt_mastery_pct,
-                "predicted_next_success_prob": bkt.predict_correct(p_l),
+                "predicted_next_success_prob": pred_next,
+                "performance_trend": trend,
+                "average_response_time": avg_time,
+                "consecutive_correct": streak,
                 "mastery_tier": tier,
                 "tier_color": tier_color,
             }
             topic_mastery_list.append(topic_item)
 
-            # PRD Requirement: Automatically flag topics with low performance (< 60%)
-            if acc < 60.0:
+        # 3-Signal Knowledge Gap Detection
+        gap_service = KnowledgeGapService(self.db)
+        diagnosed_gaps = gap_service.detect_knowledge_gaps(user_id) if user_id else []
+
+        knowledge_gaps = []
+        if diagnosed_gaps:
+            for g in diagnosed_gaps:
                 knowledge_gaps.append({
-                    "topic": topic,
-                    "accuracy": acc,
-                    "gap_severity": "High" if acc < 40.0 else "Moderate",
-                    "recommendation": f"Review lecture notes and practice exercises for '{topic}'. Accuracy is currently {acc}%.",
+                    "topic": g["topic"],
+                    "accuracy": g["historical_accuracy"],
+                    "gap_severity": g["priority"],
+                    "mastery_percentage": g["mastery_percentage"],
+                    "performance_trend": g["performance_trend"],
+                    "recommendation": g["reason"],
                 })
+        else:
+            # Fallback for unauthenticated or first quiz
+            for topic, stats in topic_aggregates.items():
+                tot = stats["total"]
+                corr = stats["correct"]
+                acc = round((corr / tot) * 100, 1) if tot > 0 else 0.0
+                if acc < 60.0:
+                    knowledge_gaps.append({
+                        "topic": topic,
+                        "accuracy": acc,
+                        "gap_severity": "High" if acc < 40.0 else "Moderate",
+                        "recommendation": f"Review lecture notes and practice exercises for '{topic}'. Accuracy is currently {acc}%.",
+                    })
+
+        # Generate Personalized Learning Path Recommendations
+        rec_service = RecommendationService(self.db)
+        recommendations = rec_service.generate_recommendations(user_id, strategy="hybrid", limit=5) if user_id else []
 
         # Sort topics by accuracy ascending (weakest topics first)
         topic_mastery_list.sort(key=lambda x: x["accuracy_percentage"])
@@ -135,5 +184,6 @@ class AnalyticsService:
             "average_score_percentage": average_score_percentage,
             "topic_mastery": topic_mastery_list,
             "knowledge_gaps": knowledge_gaps,
+            "recommendations": recommendations,
             "recent_attempts": recent_attempts,
         }

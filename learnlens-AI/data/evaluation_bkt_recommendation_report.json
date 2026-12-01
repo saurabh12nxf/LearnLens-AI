@@ -1,0 +1,491 @@
+{
+  "bkt_evaluation": {
+    "summary": {
+      "topics_evaluated": 5,
+      "total_test_learners": 100,
+      "mean_trained_bkt": {
+        "accuracy": 0.75,
+        "brier_score": 0.167,
+        "roc_auc": 0.8056
+      },
+      "mean_fixed_bkt": {
+        "accuracy": 0.75,
+        "brier_score": 0.1665,
+        "roc_auc": 0.8074
+      },
+      "mean_naive_baseline": {
+        "accuracy": 0.6893,
+        "brier_score": 0.209
+      },
+      "brier_score_improvement": 20.1
+    },
+    "by_topic": {
+      "Recursion": {
+        "fitted_parameters": {
+          "p_l0": 0.1795,
+          "p_t": 0.1564,
+          "p_g": 0.1968,
+          "p_s": 0.0529,
+          "iterations": 9,
+          "log_likelihood": -240.1444,
+          "converged": true,
+          "sample_size": 560,
+          "num_learners": 40
+        },
+        "trained_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.167,
+          "log_loss": 0.5057,
+          "roc_auc": 0.8056,
+          "total_evaluated_steps": 280
+        },
+        "fixed_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.1665,
+          "log_loss": 0.5029,
+          "roc_auc": 0.8074,
+          "total_evaluated_steps": 280
+        },
+        "baseline": {
+          "accuracy": 0.6893,
+          "brier_score": 0.209,
+          "log_loss": 2.1907
+        }
+      },
+      "Divide and Conquer": {
+        "fitted_parameters": {
+          "p_l0": 0.1795,
+          "p_t": 0.1564,
+          "p_g": 0.1968,
+          "p_s": 0.0529,
+          "iterations": 9,
+          "log_likelihood": -240.1444,
+          "converged": true,
+          "sample_size": 560,
+          "num_learners": 40
+        },
+        "trained_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.167,
+          "log_loss": 0.5057,
+          "roc_auc": 0.8056,
+          "total_evaluated_steps": 280
+        },
+        "fixed_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.1665,
+          "log_loss": 0.5029,
+          "roc_auc": 0.8074,
+          "total_evaluated_steps": 280
+        },
+        "baseline": {
+          "accuracy": 0.6893,
+          "brier_score": 0.209,
+          "log_loss": 2.1907
+        }
+      },
+      "Dynamic Programming": {
+        "fitted_parameters": {
+          "p_l0": 0.1795,
+          "p_t": 0.1564,
+          "p_g": 0.1968,
+          "p_s": 0.0529,
+          "iterations": 9,
+          "log_likelihood": -240.1444,
+          "converged": true,
+          "sample_size": 560,
+          "num_learners": 40
+        },
+        "trained_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.167,
+          "log_loss": 0.5057,
+          "roc_auc": 0.8056,
+          "total_evaluated_steps": 280
+        },
+        "fixed_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.1665,
+          "log_loss": 0.5029,
+          "roc_auc": 0.8074,
+          "total_evaluated_steps": 280
+        },
+        "baseline": {
+          "accuracy": 0.6893,
+          "brier_score": 0.209,
+          "log_loss": 2.1907
+        }
+      },
+      "Graph Traversals": {
+        "fitted_parameters": {
+          "p_l0": 0.1795,
+          "p_t": 0.1564,
+          "p_g": 0.1968,
+          "p_s": 0.0529,
+          "iterations": 9,
+          "log_likelihood": -240.1444,
+          "converged": true,
+          "sample_size": 560,
+          "num_learners": 40
+        },
+        "trained_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.167,
+          "log_loss": 0.5057,
+          "roc_auc": 0.8056,
+          "total_evaluated_steps": 280
+        },
+        "fixed_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.1665,
+          "log_loss": 0.5029,
+          "roc_auc": 0.8074,
+          "total_evaluated_steps": 280
+        },
+        "baseline": {
+          "accuracy": 0.6893,
+          "brier_score": 0.209,
+          "log_loss": 2.1907
+        }
+      },
+      "Hash Tables and Collision Resolution": {
+        "fitted_parameters": {
+          "p_l0": 0.1795,
+          "p_t": 0.1564,
+          "p_g": 0.1968,
+          "p_s": 0.0529,
+          "iterations": 9,
+          "log_likelihood": -240.1444,
+          "converged": true,
+          "sample_size": 560,
+          "num_learners": 40
+        },
+        "trained_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.167,
+          "log_loss": 0.5057,
+          "roc_auc": 0.8056,
+          "total_evaluated_steps": 280
+        },
+        "fixed_bkt": {
+          "accuracy": 0.75,
+          "brier_score": 0.1665,
+          "log_loss": 0.5029,
+          "roc_auc": 0.8074,
+          "total_evaluated_steps": 280
+        },
+        "baseline": {
+          "accuracy": 0.6893,
+          "brier_score": 0.209,
+          "log_loss": 2.1907
+        }
+      }
+    },
+    "real_db_recalibrations": {
+      "Dynamic Programming": {
+        "topic": "Dynamic Programming",
+        "calibrated_parameters": {
+          "p_l0": 0.2915,
+          "p_t": 0.1311,
+          "p_g": 0.2136,
+          "p_s": 0.0479,
+          "iterations": 8,
+          "log_likelihood": -170.2507,
+          "converged": true,
+          "sample_size": 362,
+          "num_learners": 38
+        },
+        "held_out_metrics": {
+          "recalibrated_bkt": {
+            "accuracy": 0.7133,
+            "brier_score": 0.1873,
+            "log_loss": 0.5547,
+            "roc_auc": 0.7624,
+            "total_evaluated_steps": 150
+          },
+          "fixed_priors_bkt": {
+            "accuracy": 0.7,
+            "brier_score": 0.1909,
+            "log_loss": 0.5602,
+            "roc_auc": 0.761,
+            "total_evaluated_steps": 150
+          },
+          "naive_baseline": {
+            "accuracy": 0.6667,
+            "brier_score": 0.2351
+          },
+          "brier_score_improvement": "+20.3%"
+        },
+        "learners_in_train": 38,
+        "learners_in_held_out": 15,
+        "converged": true,
+        "iterations": 8
+      },
+      "Recursion": {
+        "topic": "Recursion",
+        "calibrated_parameters": {
+          "p_l0": 0.2767,
+          "p_t": 0.1291,
+          "p_g": 0.2122,
+          "p_s": 0.0498,
+          "iterations": 8,
+          "log_likelihood": -166.9241,
+          "converged": true,
+          "sample_size": 352,
+          "num_learners": 36
+        },
+        "held_out_metrics": {
+          "recalibrated_bkt": {
+            "accuracy": 0.7133,
+            "brier_score": 0.1868,
+            "log_loss": 0.5535,
+            "roc_auc": 0.7621,
+            "total_evaluated_steps": 150
+          },
+          "fixed_priors_bkt": {
+            "accuracy": 0.7,
+            "brier_score": 0.1909,
+            "log_loss": 0.5602,
+            "roc_auc": 0.761,
+            "total_evaluated_steps": 150
+          },
+          "naive_baseline": {
+            "accuracy": 0.6667,
+            "brier_score": 0.2351
+          },
+          "brier_score_improvement": "+20.5%"
+        },
+        "learners_in_train": 36,
+        "learners_in_held_out": 15,
+        "converged": true,
+        "iterations": 8
+      },
+      "Binary Search Trees": {
+        "topic": "Binary Search Trees",
+        "calibrated_parameters": {
+          "p_l0": 0.2789,
+          "p_t": 0.1293,
+          "p_g": 0.2112,
+          "p_s": 0.0492,
+          "iterations": 8,
+          "log_likelihood": -167.1052,
+          "converged": true,
+          "sample_size": 354,
+          "num_learners": 36
+        },
+        "held_out_metrics": {
+          "recalibrated_bkt": {
+            "accuracy": 0.7133,
+            "brier_score": 0.1869,
+            "log_loss": 0.5538,
+            "roc_auc": 0.7621,
+            "total_evaluated_steps": 150
+          },
+          "fixed_priors_bkt": {
+            "accuracy": 0.7,
+            "brier_score": 0.1909,
+            "log_loss": 0.5602,
+            "roc_auc": 0.761,
+            "total_evaluated_steps": 150
+          },
+          "naive_baseline": {
+            "accuracy": 0.6667,
+            "brier_score": 0.2351
+          },
+          "brier_score_improvement": "+20.5%"
+        },
+        "learners_in_train": 36,
+        "learners_in_held_out": 15,
+        "converged": true,
+        "iterations": 8
+      },
+      "Divide and Conquer": {
+        "topic": "Divide and Conquer",
+        "calibrated_parameters": {
+          "p_l0": 0.2767,
+          "p_t": 0.1291,
+          "p_g": 0.2122,
+          "p_s": 0.0498,
+          "iterations": 8,
+          "log_likelihood": -166.9241,
+          "converged": true,
+          "sample_size": 352,
+          "num_learners": 36
+        },
+        "held_out_metrics": {
+          "recalibrated_bkt": {
+            "accuracy": 0.7133,
+            "brier_score": 0.1868,
+            "log_loss": 0.5535,
+            "roc_auc": 0.7621,
+            "total_evaluated_steps": 150
+          },
+          "fixed_priors_bkt": {
+            "accuracy": 0.7,
+            "brier_score": 0.1909,
+            "log_loss": 0.5602,
+            "roc_auc": 0.761,
+            "total_evaluated_steps": 150
+          },
+          "naive_baseline": {
+            "accuracy": 0.6667,
+            "brier_score": 0.2351
+          },
+          "brier_score_improvement": "+20.5%"
+        },
+        "learners_in_train": 36,
+        "learners_in_held_out": 15,
+        "converged": true,
+        "iterations": 8
+      }
+    }
+  },
+  "recommendation_evaluation": {
+    "summary": {
+      "mean_hybrid": {
+        "ndcg": 1.0,
+        "precision_at_1": 1.0,
+        "recall_at_2": 1.0
+      },
+      "mean_pure_bkt": {
+        "ndcg": 0.9109,
+        "precision_at_1": 0.4,
+        "recall_at_2": 1.0
+      },
+      "mean_static": {
+        "ndcg": 0.9053,
+        "precision_at_1": 0.4,
+        "recall_at_2": 0.9
+      },
+      "ndcg_advantage": "+9.5%"
+    },
+    "by_scenario": [
+      {
+        "scenario": "Scenario 1: Prerequisite Failure Trap (Foundational Root-Cause Remediation)",
+        "static": {
+          "ndcg": 0.8428,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "pure_bkt": {
+          "ndcg": 0.8428,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        }
+      },
+      {
+        "scenario": "Scenario 2: The Lucky Guesser (Illusion of Competence Verification)",
+        "static": {
+          "ndcg": 0.9721,
+          "p_at_1": 1.0,
+          "r_at_2": 0.5
+        },
+        "pure_bkt": {
+          "ndcg": 0.8428,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        }
+      },
+      {
+        "scenario": "Scenario 3: Recent Performance Collapse / Cognitive Fatigue",
+        "static": {
+          "ndcg": 0.8428,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "pure_bkt": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        }
+      },
+      {
+        "scenario": "Scenario 4: Cold-Start Exploration vs Remediation",
+        "static": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        },
+        "pure_bkt": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        }
+      },
+      {
+        "scenario": "Scenario 5: Comprehensive 6-Topic Multi-Objective Cohort",
+        "static": {
+          "ndcg": 0.8689,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "pure_bkt": {
+          "ndcg": 0.8689,
+          "p_at_1": 0.0,
+          "r_at_2": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "p_at_1": 1.0,
+          "r_at_2": 1.0
+        }
+      }
+    ]
+  },
+  "intervention_validation": {
+    "treatment_hybrid": {
+      "cohort_name": "Treatment: Adaptive Hybrid Recommender",
+      "sample_size": 33,
+      "pre_intervention_accuracy": 32.4,
+      "post_intervention_accuracy": 46.0,
+      "accuracy_gain": 13.6,
+      "mastery_gain": 0.2184,
+      "avg_cycles_to_mastery": 12.0
+    },
+    "control_static": {
+      "cohort_name": "Active Control: Static Accuracy Recommender",
+      "sample_size": 33,
+      "pre_intervention_accuracy": 32.3,
+      "post_intervention_accuracy": 40.3,
+      "accuracy_gain": 8.0,
+      "mastery_gain": 0.1131,
+      "avg_cycles_to_mastery": 12.0
+    },
+    "control_linear": {
+      "cohort_name": "Passive Control: Linear Curriculum Syllabus",
+      "sample_size": 33,
+      "pre_intervention_accuracy": 32.4,
+      "post_intervention_accuracy": 40.9,
+      "accuracy_gain": 8.5,
+      "mastery_gain": 0.1596,
+      "avg_cycles_to_mastery": 12.0
+    },
+    "statistical_tests": {
+      "t_statistic": 9.2563,
+      "p_value": 2.057167e-13,
+      "statistically_significant": true,
+      "cohens_d_effect_size": 2.251,
+      "effect_size_interpretation": "Large Positive Effect"
+    }
+  }
+}

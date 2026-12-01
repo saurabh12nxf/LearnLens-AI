@@ -29,15 +29,16 @@ from rag_service import RAGService
 
 
 # Expanded, representative academic benchmark dataset (PRD Section 11 & 14)
-# Spanning multiple core computer science & software engineering concepts
+# Spanning 30 rigorous test cases across 5 core computer science modules
 BENCHMARK_DATASET = [
+    # Page 1: Binary Search Trees & Tree Traversals
     {
         "id": "Q01",
-        "question": "What is dynamic programming and its key properties?",
-        "expected_page": 3,
-        "topic": "Dynamic Programming",
-        "difficulty": "Conceptual",
-        "ground_truth_concepts": ["overlapping subproblems", "optimal substructure", "memoization"],
+        "question": "What are the core properties that define a binary search tree?",
+        "expected_page": 1,
+        "topic": "Binary Search Trees",
+        "difficulty": "Foundational",
+        "ground_truth_concepts": ["lesser", "greater", "node"],
     },
     {
         "id": "Q02",
@@ -49,6 +50,40 @@ BENCHMARK_DATASET = [
     },
     {
         "id": "Q03",
+        "question": "In what order does in-order traversal visit nodes in a binary search tree?",
+        "expected_page": 1,
+        "topic": "Tree Traversals",
+        "difficulty": "Foundational",
+        "ground_truth_concepts": ["ascending", "sorted", "numerical"],
+    },
+    {
+        "id": "Q04",
+        "question": "Why does an unbalanced skewed binary search tree degrade to linear search performance?",
+        "expected_page": 1,
+        "topic": "Binary Search Trees",
+        "difficulty": "Analytical",
+        "ground_truth_concepts": ["skewed", "worst case", "O(n)"],
+    },
+    {
+        "id": "Q05",
+        "question": "What balanced tree variants guarantee O(log n) worst case operations?",
+        "expected_page": 1,
+        "topic": "Binary Search Trees",
+        "difficulty": "Theoretical",
+        "ground_truth_concepts": ["AVL", "Red-Black"],
+    },
+    {
+        "id": "Q06",
+        "question": "What are the common tree traversal techniques for binary search trees?",
+        "expected_page": 1,
+        "topic": "Tree Traversals",
+        "difficulty": "Comparative",
+        "ground_truth_concepts": ["In-order", "Pre-order", "Post-order"],
+    },
+
+    # Page 2: Recursion and Divide & Conquer
+    {
+        "id": "Q07",
         "question": "What are the two fundamental components that every recursive algorithm must contain?",
         "expected_page": 2,
         "topic": "Recursion",
@@ -56,15 +91,15 @@ BENCHMARK_DATASET = [
         "ground_truth_concepts": ["base case", "recursive step"],
     },
     {
-        "id": "Q04",
-        "question": "In what order does in-order traversal visit nodes in a binary search tree?",
-        "expected_page": 1,
-        "topic": "Tree Traversals",
-        "difficulty": "Foundational",
-        "ground_truth_concepts": ["ascending", "sorted", "left", "right"],
+        "id": "Q08",
+        "question": "What causes a stack overflow error in recursive implementations?",
+        "expected_page": 2,
+        "topic": "Recursion",
+        "difficulty": "Diagnostic",
+        "ground_truth_concepts": ["base case", "infinite", "stack overflow"],
     },
     {
-        "id": "Q05",
+        "id": "Q09",
         "question": "What is the time complexity and auxiliary space required by merge sort?",
         "expected_page": 2,
         "topic": "Divide and Conquer",
@@ -72,60 +107,178 @@ BENCHMARK_DATASET = [
         "ground_truth_concepts": ["O(n log n)", "O(n)"],
     },
     {
-        "id": "Q06",
-        "question": "How does memoization differ from tabulation in dynamic programming?",
-        "expected_page": 3,
-        "topic": "Dynamic Programming",
-        "difficulty": "Comparative",
-        "ground_truth_concepts": ["top-down", "bottom-up", "table"],
-    },
-    {
-        "id": "Q07",
-        "question": "Why does a skewed binary search tree degrade to linear search performance?",
-        "expected_page": 1,
-        "topic": "Binary Search Trees",
-        "difficulty": "Analytical",
-        "ground_truth_concepts": ["linked list", "height", "O(n)"],
-    },
-    {
-        "id": "Q08",
-        "question": "What causes a stack overflow error in recursive implementations?",
-        "expected_page": 2,
-        "topic": "Recursion",
-        "difficulty": "Diagnostic",
-        "ground_truth_concepts": ["call stack", "base case", "infinite"],
-    },
-    {
-        "id": "Q09",
-        "question": "What is the difference between pre-order and post-order tree traversals?",
-        "expected_page": 1,
-        "topic": "Tree Traversals",
-        "difficulty": "Comparative",
-        "ground_truth_concepts": ["root", "left", "right", "children"],
-    },
-    {
         "id": "Q10",
-        "question": "Explain how the divide and conquer paradigm splits problems in merge sort",
+        "question": "Explain how the divide and conquer paradigm splits problems and combines results.",
         "expected_page": 2,
         "topic": "Divide and Conquer",
         "difficulty": "Conceptual",
-        "ground_truth_concepts": ["halves", "subproblems", "merge"],
+        "ground_truth_concepts": ["sub-problems", "recursively", "combines"],
     },
     {
         "id": "Q11",
-        "question": "What is optimal substructure in the context of shortest path and DP problems?",
-        "expected_page": 3,
-        "topic": "Dynamic Programming",
-        "difficulty": "Theoretical",
-        "ground_truth_concepts": ["subproblems", "optimal", "solution"],
-    },
-    {
-        "id": "Q12",
-        "question": "What data structure is used to implement recursive call handling by the CPU?",
+        "question": "What determines call stack memory consumption in recursive functions?",
         "expected_page": 2,
         "topic": "Recursion",
         "difficulty": "Systems",
-        "ground_truth_concepts": ["call stack", "activation record", "stack frame"],
+        "ground_truth_concepts": ["call stack", "maximum", "depth"],
+    },
+    {
+        "id": "Q12",
+        "question": "Give classic examples of algorithms that use the divide and conquer paradigm.",
+        "expected_page": 2,
+        "topic": "Divide and Conquer",
+        "difficulty": "Foundational",
+        "ground_truth_concepts": ["Merge Sort", "Quick Sort"],
+    },
+
+    # Page 3: Dynamic Programming & Memoization
+    {
+        "id": "Q13",
+        "question": "What is dynamic programming and what key properties must a problem have?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Conceptual",
+        "ground_truth_concepts": ["overlapping subproblems", "optimal substructure"],
+    },
+    {
+        "id": "Q14",
+        "question": "Why does plain recursion lead to exponential O(2^n) time in computing Fibonacci numbers?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Analytical",
+        "ground_truth_concepts": ["identical subproblems", "exponential", "O(2^n)"],
+    },
+    {
+        "id": "Q15",
+        "question": "How does top-down memoization differ from bottom-up tabulation in dynamic programming?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Comparative",
+        "ground_truth_concepts": ["memoization", "tabulation", "cache"],
+    },
+    {
+        "id": "Q16",
+        "question": "How does dynamic programming reduce exponential time complexity to polynomial time?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Theoretical",
+        "ground_truth_concepts": ["exponential", "polynomial", "O(n)"],
+    },
+    {
+        "id": "Q17",
+        "question": "What data structure or mechanism is used in the top-down memoization approach?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Systems",
+        "ground_truth_concepts": ["lookup table", "cache", "table"],
+    },
+    {
+        "id": "Q18",
+        "question": "How does bottom-up tabulation solve problems iteratively?",
+        "expected_page": 3,
+        "topic": "Dynamic Programming",
+        "difficulty": "Algorithmic",
+        "ground_truth_concepts": ["iteratively", "smallest", "builds up"],
+    },
+
+    # Page 4: Graph Algorithms & Traversals
+    {
+        "id": "Q19",
+        "question": "What is the difference between an adjacency matrix and an adjacency list for graph representation?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Comparative",
+        "ground_truth_concepts": ["Adjacency Matrix", "Adjacency List", "O(V^2)", "O(V + E)"],
+    },
+    {
+        "id": "Q20",
+        "question": "What data structure does Breadth-First Search (BFS) use and what is its time complexity?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Algorithmic",
+        "ground_truth_concepts": ["Queue", "FIFO", "O(V + E)"],
+    },
+    {
+        "id": "Q21",
+        "question": "How does Depth-First Search (DFS) explore vertices and what are its primary applications?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Conceptual",
+        "ground_truth_concepts": ["Stack", "topological sorting", "cycle detection"],
+    },
+    {
+        "id": "Q22",
+        "question": "What algorithm finds single-source shortest paths in non-negative weighted graphs?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Foundational",
+        "ground_truth_concepts": ["Dijkstra's Algorithm", "non-negative", "shortest path"],
+    },
+    {
+        "id": "Q23",
+        "question": "What is the time complexity of Dijkstra's algorithm when using a binary min-heap priority queue?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Algorithmic",
+        "ground_truth_concepts": ["priority queue", "O((V + E) log V)", "heap"],
+    },
+    {
+        "id": "Q24",
+        "question": "How does DFS detect cycles in a directed graph using recursion?",
+        "expected_page": 4,
+        "topic": "Graph Algorithms",
+        "difficulty": "Diagnostic",
+        "ground_truth_concepts": ["back edges", "recursion tree", "cycle detection"],
+    },
+
+    # Page 5: Hash Tables & Collision Resolution
+    {
+        "id": "Q25",
+        "question": "What is a hash table and how does a mathematical hash function distribute keys?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Foundational",
+        "ground_truth_concepts": ["hash table", "hash function", "uniformly"],
+    },
+    {
+        "id": "Q26",
+        "question": "How is the load factor alpha of a hash table defined and calculated?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Conceptual",
+        "ground_truth_concepts": ["Load Factor", "alpha", "n / m"],
+    },
+    {
+        "id": "Q27",
+        "question": "What is separate chaining collision resolution and what is its worst-case search complexity?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Algorithmic",
+        "ground_truth_concepts": ["Separate Chaining", "linked list", "O(n)"],
+    },
+    {
+        "id": "Q28",
+        "question": "What is linear probing in open addressing and what issue does it suffer from?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Diagnostic",
+        "ground_truth_concepts": ["Linear Probing", "primary clustering", "consecutive"],
+    },
+    {
+        "id": "Q29",
+        "question": "How do quadratic probing and double hashing mitigate primary clustering in hash tables?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Comparative",
+        "ground_truth_concepts": ["Quadratic Probing", "Double Hashing", "clustering"],
+    },
+    {
+        "id": "Q30",
+        "question": "What is dynamic rehashing and at what load factor threshold is it typically triggered?",
+        "expected_page": 5,
+        "topic": "Hash Tables",
+        "difficulty": "Systems",
+        "ground_truth_concepts": ["Rehashing", "0.75", "doubles"],
     },
 ]
 
@@ -162,7 +315,7 @@ def run_rag_evaluation():
     store = VectorStore(db)
     rag = RAGService(store)
 
-    doc = db.query(LearningResource).filter(LearningResource.filename.like("%sample_dsa%")).first()
+    doc = db.query(LearningResource).filter(LearningResource.filename.like("%sample_dsa%")).order_by(LearningResource.id.desc()).first()
     if not doc:
         doc = db.query(LearningResource).first()
     if not doc:

@@ -75,6 +75,47 @@ def create_sample_pdf(output_path: str):
     p3.insert_text((50, 70), text_p3, fontsize=11)
     p3.insert_text((500, 750), "Page 3", fontsize=10)
 
+    # Page 4: Graph Algorithms & Traversals
+    p4 = doc.new_page(width=612, height=792)
+    text_p4 = (
+        "Chapter 4: Graph Algorithms and Graph Traversals\n\n"
+        "A graph G = (V, E) consists of a set of vertices V and a set of edges E representing relationships.\n"
+        "Graph representation structures:\n"
+        "1. Adjacency Matrix: A 2D array of size V x V. Requires O(V^2) space; optimal for dense graphs.\n"
+        "2. Adjacency List: An array of lists of size V. Requires O(V + E) space; optimal for sparse graphs.\n\n"
+        "Fundamental Graph Traversal Algorithms:\n"
+        "- Breadth-First Search (BFS): Explores vertices layer by layer using a Queue data structure (FIFO).\n"
+        "  Time Complexity is O(V + E). It finds the unweighted shortest path between source and target nodes.\n"
+        "- Depth-First Search (DFS): Explores as deep as possible along each branch using a Stack or recursion.\n"
+        "  Time Complexity is O(V + E). Used for topological sorting and cycle detection in directed graphs.\n\n"
+        "Shortest Path in Weighted Graphs:\n"
+        "Dijkstra's Algorithm finds the shortest path from a single source in non-negative weighted graphs.\n"
+        "Using a min-priority queue (binary heap), Dijkstra's algorithm runs in O((V + E) log V) time.\n"
+        "Cycle detection in directed graphs checks for back edges in the DFS recursion tree."
+    )
+    p4.insert_text((50, 70), text_p4, fontsize=11)
+    p4.insert_text((500, 750), "Page 4", fontsize=10)
+
+    # Page 5: Hash Tables & Collision Resolution
+    p5 = doc.new_page(width=612, height=792)
+    text_p5 = (
+        "Chapter 5: Hash Tables and Collision Resolution\n\n"
+        "A Hash Table is an associative data structure that maps keys to values using a mathematical hash function.\n"
+        "A good hash function distributes keys uniformly across array buckets to minimize collisions.\n"
+        "The Load Factor alpha is defined as alpha = n / m, where n is stored keys and m is table size.\n\n"
+        "Collision Resolution Strategies:\n"
+        "1. Separate Chaining: Each bucket contains a linked list of entries that hash to the same index.\n"
+        "   Worst-case search degrades to O(n) if all keys hash to the same bucket.\n"
+        "2. Open Addressing: All elements are stored directly inside the hash table array.\n"
+        "   - Linear Probing: Checks consecutive slots (hash(k) + i) % m. Suffers from primary clustering.\n"
+        "   - Quadratic Probing: Checks quadratic offsets (hash(k) + c1*i + c2*i^2) % m to reduce clustering.\n"
+        "   - Double Hashing: Uses a secondary hash function hash2(k) to determine probe step intervals.\n\n"
+        "Time Complexity: Average search, insertion, and deletion run in O(1) constant time.\n"
+        "Dynamic Rehashing: When load factor exceeds a threshold (typically 0.75), table size doubles."
+    )
+    p5.insert_text((50, 70), text_p5, fontsize=11)
+    p5.insert_text((500, 750), "Page 5", fontsize=10)
+
     doc.save(output_path)
     doc.close()
     print(f"Sample academic PDF generated at: {output_path}")
